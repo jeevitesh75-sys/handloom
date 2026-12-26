@@ -11,7 +11,7 @@
 <body class="loading">
 
 <div id="loader" aria-hidden="true">
-  <div class="ld-l"></div><div class="ld-r"></div>
+  <canvas id="ldCloth"></canvas>
   <div class="ld-mid">
     <svg class="mono" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width=".5"/><text x="50" y="64" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="44" font-style="italic" fill="currentColor">H</text></svg>
     <span class="ld-word">HANDLOOM</span><span class="ld-num">0</span>
@@ -43,11 +43,13 @@
     <div class="hero-shade"></div>
     <div class="hero-in">
       <p class="eyebrow gold"><i></i>Handwoven in India since 1962</p>
-      <h1 class="hero-title"><span class="ht-l"><span>CULTURE</span></span></h1>
+      <h1 class="hero-title"><span class="ht-l"><span>HANDLOOM</span></span></h1>
       <p class="script">woven in every thread</p>
       <p class="hero-p">Fresh weaves, timeless grace — sarees from the looms of Varanasi, Kanchipuram, Paithan &amp; Pochampally.</p>
       <a class="cta" href="#catalog" data-go="catalog"><span>Explore the Collection</span><svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 12h15m-5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>
     </div>
+    <div class="hero-figs" aria-hidden="true"><div class="hf hf1"><canvas id="hf1"></canvas></div><div class="hf hf2"><canvas id="hf2"></canvas></div></div>
+    <svg class="hero-wave" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true"><path id="waveGold" fill="none" stroke="#e2bd68" stroke-width="2" vector-effect="non-scaling-stroke"/><path id="waveFill" fill="#f6efe4"/></svg>
     <div class="hero-foot"><span>Scroll</span><i></i></div>
     <div class="hero-meta"><span>Est. 1962 · Hyderabad</span><span>Free shipping across India</span></div>
   </section>

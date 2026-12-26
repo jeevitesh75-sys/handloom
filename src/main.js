@@ -139,6 +139,8 @@ const best = [...PRODUCTS.filter((p) => p.tag === 'Bestseller'), ...PRODUCTS.fil
 best.forEach((p) => $('#bestGrid').append(card(p)));
 art($('#ctA'), { color: 'Green', style: 'floral', seed: 410, w: 520, h: 640 }); art($('#ctB'), { color: 'Purple', style: 'peacock', seed: 411, w: 520, h: 640 });
 
+art($('#hf1'), { color: 'Maroon', style: 'temple', seed: 501, w: 440, h: 760 }); art($('#hf2'), { color: 'Black', style: 'jaal', seed: 502, w: 380, h: 640 });
+
 // ── forms ───────────────────────────────────────────────────────────────────
 $('#contactForm').addEventListener('submit', (e) => {
   e.preventDefault(); const f = e.target; let ok = true;
@@ -202,7 +204,16 @@ const hero = initHero($('#heroGl'), { reduced });
 function choreo() {
   // simpler & robust nav state
   ScrollTrigger.create({ start: () => innerHeight * .85, end: 'max', onUpdate: () => {}, onToggle: (s) => $('#nav').classList.toggle('solid', s.isActive) });
+  // fabric hem wave rising from the hero into the ivory page
+  const wf = $('#waveFill'), wg = $('#waveGold'); let wt = 0;
+  const wpts = (amp, ph) => { const o = []; for (let x = 0; x <= 1440; x += 30) o.push(`${x} ${(80 + Math.sin(x / 1440 * 9.4 + ph) * amp + Math.sin(x / 1440 * 20 - ph * 1.6) * amp * .35).toFixed(1)}`); return o; };
+  const drawWave = (p) => { const pts = wpts(34 * (1 - p * .85), wt + p * 5); wf.setAttribute('d', 'M0 160 L' + pts.join(' L') + ' L1440 160 Z'); wg.setAttribute('d', 'M' + pts.join(' L')); };
+  drawWave(0);
   if (reduced) { hero.setProg(0); return; }
+  gsap.ticker.add((t) => { if (scrollY < innerHeight * 1.1) { wt = t * .7; drawWave(Math.min(1, scrollY / innerHeight)); } });
+  gsap.to('.hf1', { yPercent: -14, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true } });
+  gsap.to('.hf2', { yPercent: 22, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true } });
+  addEventListener('pointermove', (e) => { const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5; gsap.to('.hero-figs', { x: x * -26, y: y * -18, duration: 1.2, ease: 'power3.out', overwrite: 'auto' }); }, { passive: true });
   gsap.to('.hero-in', { yPercent: -18, opacity: 0, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom 20%', scrub: true } });
   gsap.to('#heroGl', { scale: 1.12, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true } });
   ScrollTrigger.create({ trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true, onUpdate: (s) => hero.setProg(s.progress) });
@@ -237,13 +248,18 @@ function intro() {
   window.__ready = true;
 }
 function runLoader() {
-  const L = $('#loader'), num = $('.ld-num'), o = { v: 0 };
+  const L = $('#loader'), num = $('.ld-num'), o = { v: 0 }, cv = $('#ldCloth');
   if (dev || reduced) { L.remove(); intro(); return; }
-  const tl = gsap.timeline({ onComplete: () => { L.remove(); } });
+  // brocade cloth that is pulled up off the page with a rippling hem
+  drawSaree(cv, { color: 'Maroon', style: 'jaal', seed: 77, w: 720, h: 1000 });
+  const edge = { y: 112, ph: 0 };
+  const clip = () => { const pts = ['0% 0%', '100% 0%']; for (let i = 20; i >= 0; i--) { const x = i * 5; pts.push(`${x}% ${(edge.y + Math.sin(x * .13 + edge.ph) * 7 * Math.min(1, edge.y / 40)).toFixed(2)}%`); } cv.style.clipPath = `polygon(${pts.join(',')})`; };
+  clip();
+  const tl = gsap.timeline({ onComplete: () => L.remove() });
   tl.fromTo('.ld-mid > *', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: .7, stagger: .12, ease: 'power3.out' })
     .to(o, { v: 100, duration: 1.3, ease: 'power2.inOut', onUpdate: () => (num.textContent = Math.round(o.v)) }, .2)
-    .to('.ld-mid', { opacity: 0, scale: 1.08, duration: .5, ease: 'power2.in' })
-    .to('.ld-l', { xPercent: -101, duration: 1.1, ease: 'power4.inOut' }, '>-.1').to('.ld-r', { xPercent: 101, duration: 1.1, ease: 'power4.inOut' }, '<')
-    .add(intro, '<.35');
+    .to('.ld-mid', { opacity: 0, y: -30, duration: .5, ease: 'power2.in' })
+    .to(edge, { y: -12, ph: 9, duration: 1.7, ease: 'power3.inOut', onUpdate: clip }, '>-.05')
+    .add(intro, '<.55');
 }
 (document.fonts?.ready || Promise.resolve()).then(() => { render(false); runLoader(); });
